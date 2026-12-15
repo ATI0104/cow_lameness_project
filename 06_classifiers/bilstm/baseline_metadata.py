@@ -2,7 +2,7 @@
 
 If yes, any classifier on pose or pixels must beat THAT, not 50%.
 
-Protocol (claude/classifier-evaluation-protocol.md, 24 Nov 2026):
+Protocol (fixed before any classifier was trained):
   - train + val clips only (the test split is never read here)
   - 5-fold StratifiedGroupKFold by cow_id, seed 0: a cow is never in two folds
   - out-of-fold predictions pooled; balanced accuracy, sensitivity, specificity, AUROC
@@ -65,7 +65,7 @@ def cow_bootstrap(df, n=1000, seed=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=r"C:\Users\isaac\Downloads\pose_keypoints_dlc.zip")
+    ap.add_argument("--zip", default="pose_keypoints_dlc.zip")
     ap.add_argument("--member", default="pose_keypoints_dlc/metadata.csv")
     a = ap.parse_args()
 

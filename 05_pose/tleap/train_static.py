@@ -1,7 +1,7 @@
 """Train static LEAP (seq_length=1) on the cow keypoint data.
 
 Never touches the held-out images. Epoch is selected on val_sel only
-(lowest mean normalised error), see claude/pose-evaluation-protocol.md.
+(lowest mean normalised error), see "Protocol rules" in README.md.
 """
 import argparse
 import json

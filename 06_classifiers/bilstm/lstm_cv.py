@@ -1,4 +1,4 @@
-"""Bidirectional LSTM lame-vs-sound classifier on DLC pose tracks, with the protocol of 24 Nov 2026.
+"""Bidirectional LSTM lame-vs-sound classifier on DLC pose tracks, with a protocol fixed before any model was trained.
 
   python lstm_cv.py                 5-fold group CV over train + val (PRELIMINARY, the test split is never read)
   python lstm_cv.py --final         train on train + val with the SAME fixed settings, score the test split ONCE
@@ -135,8 +135,8 @@ def subgroups(df, meta_cols):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=r"C:\Users\isaac\Downloads\pose_keypoints_dlc.zip")
-    ap.add_argument("--out", default=r"C:\tleap\lstm_runs")
+    ap.add_argument("--zip", default="pose_keypoints_dlc.zip")
+    ap.add_argument("--out", default="lstm_runs")
     ap.add_argument("--window", type=int, default=None, help="default: pre-registered stride rule on train clips")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--hidden", type=int, default=64)
@@ -150,8 +150,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="debug: use only this many clips")
     ap.add_argument("--drop-multi", action="store_true", help="sensitivity (decision 3): drop clips with multi_cow_frames > 0, CV only")
     ap.add_argument("--static-only", action="store_true", help="decision 2: static-camera clips only, CV only")
-    ap.add_argument("--side-only", action="store_true", help="2 Dec 2026 variant 1 (pre-set, added after the test result was known): side-view clips only, for training AND scoring; CV only; each cow keeps its fold from the main run")
-    ap.add_argument("--side-static", action="store_true", help="2 Dec 2026 variant 2 (pre-set, added after the test result was known): side-view AND static-camera clips only, for training AND scoring; CV only; each cow keeps its fold from the main run")
+    ap.add_argument("--side-only", action="store_true", help="variant 1 (pre-set, added after the main test result was known): side-view clips only, for training AND scoring; CV only; each cow keeps its fold from the main run")
+    ap.add_argument("--side-static", action="store_true", help="variant 2 (pre-set, added after the main test result was known): side-view AND static-camera clips only, for training AND scoring; CV only; each cow keeps its fold from the main run")
     a = ap.parse_args()
 
     if a.final and (a.drop_multi or a.static_only or a.side_only or a.side_static):

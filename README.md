@@ -3,9 +3,7 @@
 The scripts behind the worksheet, in the order the pipeline runs.
 
 YOU NEED TO CHECK THESE FILES BEFORE SUBMISSION:
-- T-LEAP scripts  - contain claude/pose-evaluation-protocol.md. What's that?
 - 06_classifiers/cnn/ - make them save the trained model
-- 06_classifiers/bilstm - has names and dates, prompts. I think they should be removed
 - See line 146 in this document
 ## Layout
 
@@ -41,8 +39,11 @@ hand_in/
 │   ├── pose_seed_frames.py     picks frames to annotate
 │   ├── pose_prelabel.py        zero-shot SuperAnimal pre-labels, mapped to the 18-point skeleton
 │   ├── yolo_pose/              YOLO26x-pose: dataset, training, mAP with Ultralytics' scoring
-│   ├── tleap/                  T-LEAP trained from scratch (ATI: maybe before submiting update README):
-│   │                           train_static.py (runs 1-4), train_seq.py (temporal run 5), eval_run.py;
+│   ├── tleap/                  T-LEAP trained from scratch (own README.md: commands, protocol rules, paths):
+│   │                           tleap_lib.py (shared: data, crop, heatmaps, masked loss, metrics),
+│   │                           train_static.py (runs 1-4), train_seq.py + tleap_seq.py + prep_frames.py
+│   │                           (temporal run 5, interrupted at epoch 41), check_crops.py (labelled frame ->
+│   │                           clip frame), eval_run.py (per-keypoint / view / camera evaluation);
 │   │                           needs the network code of github.com/hrussel/t-leap (--repo)
 │   ├── dlc/                    DeepLabCut SuperAnimal-Quadruped fine-tuning, keypoints for
 │   │                           the whole dataset (pose_dlc_dataset.py), zero-shot 39-point keypoints
@@ -54,7 +55,7 @@ hand_in/
 │   │   └── reruns/             the reruns behind the report's CNN numbers (CPU, same seeds), export for
 │   │                           the pipeline, scoring on all views (front/back table)
 │   ├── bilstm/                 BiLSTM on the DLC tracks: gait_lib.py (shared), lstm_cv.py (CV + final),
-│   │                           export_lstm_weights.py, run_isaac_subset.py (view subsets), metadata baselines,
+│   │                           export_lstm_weights.py, run_lstm_subset.py (view subsets), metadata baselines,
 │   │                           single-clip inference (infer_clip.py)
 │   └── dino/                   DINOv3 ViT-B/16 + temporal head
 │       ├── lameness_crops.py     720 px square cow-crop videos
@@ -153,7 +154,7 @@ the report (`ws.pdf`). If it is not included in the worksheet either, they can b
 - `09_evaluation/discussion/frontback_table.py`: the table itself (DINO, CNN, BiLSTM)
 - `09_evaluation/dino_fb_eval.sh`: side-trained DINO runs on the front/back clips (via `split_predict.py --views`)
 - `06_classifiers/cnn/reruns/train_allviews_test.py`: side-trained CNN scored on all test clips
-- `06_classifiers/bilstm/run_isaac_subset.py`: BiLSTM trained on a view subset and scored on all test clips
+- `06_classifiers/bilstm/run_lstm_subset.py`: BiLSTM trained on a view subset and scored on all test clips
 
 ## Not included
 

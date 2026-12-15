@@ -5,22 +5,21 @@ This script repeats that training on train + val, seed 0, 30 epochs, last epoch,
 state_dict + standardisation stats + window length. It does NOT read test labels and does NOT score
 the test split, so the 'test scored once' protocol is untouched.
 
-Run on Isaac's laptop (needs the Attila zip and a GPU env with torch):
-  cd C:\\tleap\\scripts
-  C:\\tleap\\.venv\\Scripts\\python.exe C:\\tleap\\share_for_ati\\export_lstm_weights.py
+Needs pose_keypoints_dlc.zip and an environment with torch (a GPU is optional):
+  python export_lstm_weights.py --zip pose_keypoints_dlc.zip
 """
 import argparse, pathlib, sys, time
 import numpy as np, torch
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "scripts"))
+sys.path.insert(0, str(HERE))
 import gait_lib as G           # noqa: E402
 import lstm_cv as L            # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--zip", default=r"C:\Users\isaac\Downloads\pose_keypoints_dlc.zip")
+ap.add_argument("--zip", default="pose_keypoints_dlc.zip")
 ap.add_argument("--out", default=str(HERE / "lstm_final.pt"))
-ap.add_argument("--window", type=int, default=130, help="130 = value from the pre-registered stride rule (24 Nov)")
+ap.add_argument("--window", type=int, default=130, help="130 = value from the pre-registered stride rule (set in advance)")
 a = ap.parse_args()
 a.epochs, a.hidden, a.layers, a.dropout, a.lr, a.wd, a.batch, a.seed = 30, 64, 2, 0.3, 1e-3, 1e-4, 64, 0
 

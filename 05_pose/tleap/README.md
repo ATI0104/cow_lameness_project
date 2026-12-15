@@ -1,6 +1,6 @@
 # T-LEAP training scripts (cow pose, 18 keypoints)
 
-From Isaac's runs, 26 Nov 2026. Code only: no images, labels, weights or SLU-derived files are included.
+Runs of 26 Nov 2026. Code only: no images, labels, weights or SLU-derived files are included.
 Protocol (splits, selection rule, metrics) was fixed on 19 Nov 2026 before any run.
 
 ## What is here
@@ -23,7 +23,7 @@ Protocol (splits, selection rule, metrics) was fixed on 19 Nov 2026 before any r
 
 ## Paths to change
 
-Defaults are hard-coded for Isaac's laptop. Override with arguments or edit the defaults:
+Defaults are hard-coded for the Windows laptop the runs were made on. Override with arguments or edit the defaults:
 
 - `--train-root` (default `C:\tleap\raw\pose_v1`), `--test-root` (default `C:\tleap\raw_test\seed_400_test_not_for_train`), `--repo` (default `C:\tleap\repo`), `--out` (default `C:\tleap\runs\...`).
 - `train_seq.py --cache` and `prep_frames.py --cache` (default `C:\tleap\seqcache`); `prep_frames.py --dataset` (default `X:\cow_lameness_dataset`) and `--crops`; `check_crops.py --dataset` and `--out` (default `C:\tleap\clipcheck`).
@@ -49,6 +49,8 @@ python eval_run.py --run <run folder> --split heldout --final   # ONCE per run f
 
 - Train and validation split by cow. Two training images with two labelled cows are dropped (`DROP_STEMS`), and the loader asserts one cow per label file.
 - The best epoch is the one with the lowest mean normalised error (distance divided by the cow box diagonal) on `val_sel`, the 42 validation images from cows not in the held-out set. `val_other` (35 images) is only logged.
+- Metrics: normalised error (keypoint distance divided by the cow box diagonal), PCK at 5% and 10% of that diagonal, mean pixel error in original full-frame pixels. Only keypoints with visibility > 0 are scored, and n is always reported. PCKh (head-length normalisation of the T-LEAP paper) is not used because head length collapses in front and rear views.
+- A run counts as an improvement on a baseline only if `val_sel` normalised error falls by more than 0.01 and `val_other` moves in the same direction; otherwise it is reported as no clear gain.
 - Training never touches the held-out images. `eval_run.py --split heldout` needs `--final`, uses `best.pt` only, and refuses a second run.
 
 ## Data use

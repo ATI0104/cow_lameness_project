@@ -1,8 +1,8 @@
 """Shared code for static / temporal T-LEAP pose training on the cow dataset.
 
 Only the T-LEAP *network* is taken from the Russello et al. repo (Apache-2.0).
-Data loading, loss masking and evaluation are our own, following the protocol in
-claude/pose-evaluation-protocol.md (fixed 19 Nov 2026).
+Data loading, loss masking and evaluation are our own, following the evaluation protocol summarised in README.md ("Protocol rules"),
+which was fixed on 19 Nov 2026, before any run.
 """
 import importlib.util
 import math

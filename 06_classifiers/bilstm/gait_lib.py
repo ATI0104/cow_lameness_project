@@ -1,6 +1,6 @@
-"""Shared code for the pose-track classifier (protocol: claude/classifier-evaluation-protocol.md, 24 Nov 2026).
+"""Shared code for the pose-track classifier (evaluation protocol fixed before any classifier was trained).
 
-Reads Attila's pose_keypoints_dlc.zip in place (nothing extracted). A track is (frames, 18, [x, y, confidence]).
+Reads the DLC keypoint archive pose_keypoints_dlc.zip in place (nothing extracted). A track is (frames, 18, [x, y, confidence]).
 """
 import io
 import pathlib
@@ -14,7 +14,7 @@ NAMES = ["nose", "eye", "head", "neck", "back_front", "back_mid", "back_rear", "
          "rear_right_knee", "rear_right_hoof", "rear_thigh", "rear_left_knee", "rear_left_hoof"]
 IDX = {n: i for i, n in enumerate(NAMES)}
 FLIP_IDX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 9, 10, 16, 17, 15, 13, 14]   # left <-> right partner
-CONF_THR = 0.3          # fixed 24 Nov 2026: below this a point is treated as missing
+CONF_THR = 0.3          # fixed in advance: below this a point is treated as missing
 D_FEATS = 18 * 2 + 18 + 18 * 2   # coords, confidence, velocity = 90
 
 
@@ -30,7 +30,7 @@ def load_track(z, members, clip):
 
 
 def preprocess(trk, view):
-    """Fixed rules (24 Nov 2026), none tuned on results:
+    """Fixed rules (set in advance), none tuned on results:
     1. keypoints with confidence < 0.3 are treated as missing and linearly interpolated over time
        (a keypoint that is never confident keeps its raw values); confidence stays as an input channel
     2. coordinates are made relative to the per-frame centroid of back_front, back_mid, back_rear
