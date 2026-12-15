@@ -1,0 +1,64 @@
+#!/bin/bash
+# Metacentrum (PBS Pro): lameness_explain.py tests + summary + groups on the test split for one fine-tuned
+# model in $DATA/runs/lameness_ft/<NAME>/best.pt (best.pt carries the run's args). Meant to be chained after
+# the training job:
+#   qsub -W depend=afterany:<train job id> -v NAME=dinov3_ft2_720 ".../metacentrum/lameness_explain.pbs"
+# lameness_explain.py finds its inputs relative to the script folder's parent, so the job rebuilds that
+# layout on scratch: <R>/Cow Detection (scripts), <R>/lameness_crops/s720 (crops tar),
+# <R>/cow_lameness_dataset + <R>/pose_keypoints_dlc (test box CSVs + DLC keypoints: explain_inputs.tar from
+# metacentrum/upload_explain.sh), <R>/runs/lameness_ft/<NAME>/best.pt.
+# Results: $DATA/runs/lameness_explain/<NAME>/ (tests_test.csv, summary_test.txt, groups_test.txt).
+# ~1.5 h on an L40S at --eval-batch 64 (824 clips x 12 conditions); EXPLAIN_ARGS e.g. "--limit 300".
+#PBS -N cow-explain
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=32gb:scratch_local=60gb:gpu_cap=sm_89:gpu_mem=40gb
+#PBS -l walltime=3:00:00
+#PBS -j oe
+#PBS -m ae
+
+set -euo pipefail
+DATA=${DATA:-/storage/brno2/home/$USER/cow}
+NAME=${NAME:?NAME = run folder in runs/lameness_ft}
+SIF=${SIF:-cow_ft.sif}
+EXPLAIN_ARGS=${EXPLAIN_ARGS:-}
+mkdir -p "$DATA/logs" "$DATA/runs/lameness_explain"
+LOG=$DATA/logs/explain_${NAME}_${PBS_JOBID%%.*}.log
+: "${SCRATCHDIR:?no scratch: request scratch_local in -l select}"
+R=$SCRATCHDIR/cow
+echo "$PBS_JOBID on $(hostname), scratch $SCRATCHDIR, run $NAME" | tee -a "$LOG"
+if [ ! -f "$DATA/runs/lameness_ft/$NAME/best.pt" ]; then
+    echo "no $DATA/runs/lameness_ft/$NAME/best.pt (training failed?)" | tee -a "$LOG"; exit 1
+fi
+
+copy_back() {
+    if [ -d "$R/runs/lameness_explain/$NAME" ]; then
+        mkdir -p "$DATA/runs/lameness_explain/$NAME" && \
+            cp -r "$R/runs/lameness_explain/$NAME/." "$DATA/runs/lameness_explain/$NAME/" || \
+            echo "copy back failed: results stay in $SCRATCHDIR"
+    fi
+    PATH=$PATH:/software/meta-utils/public clean_scratch || true
+}
+trap copy_back EXIT TERM
+
+# GPU nodes set HF_HUB_CACHE etc. to the job scratch, which would hide the DINOv3 baked into the image
+unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE HF_DATASETS_CACHE
+export SINGULARITYENV_HF_HOME=/opt/hf SINGULARITYENV_HF_HUB_CACHE=/opt/hf/hub SINGULARITYENV_HF_HUB_OFFLINE=1
+export SINGULARITY_TMPDIR=$SCRATCHDIR OMP_NUM_THREADS=1  # explain is single threaded: 1 core is enough
+
+mkdir -p "$R/Cow Detection" "$R/lameness_crops" "$R/runs/lameness_ft/$NAME"
+cp "$DATA/Cow Detection/"*.py "$R/Cow Detection/"
+cp "$DATA/runs/lameness_ft/$NAME/best.pt" "$R/runs/lameness_ft/$NAME/"
+tar -xf "$DATA/explain_inputs.tar" -C "$R"
+cp "$DATA/$SIF" "$SCRATCHDIR/"
+t=$(date +%s)
+tar -xf "$DATA/lameness_crops_s720.tar" -C "$R/lameness_crops"
+echo "inputs ready in $(( $(date +%s) - t )) s: $(find "$R/lameness_crops/s720" -name '*.mp4' | wc -l) clips" | tee -a "$LOG"
+
+cd "$R/Cow Detection"
+run() { singularity exec --nv "$SCRATCHDIR/$SIF" python lameness_explain.py --run "$R/runs/lameness_ft/$NAME" "$@"; }
+# shellcheck disable=SC2086
+run tests --eval-batch 64 $EXPLAIN_ARGS 2>&1 | grep -v -i warn | tee -a "$LOG"
+O=$R/runs/lameness_explain/$NAME
+run summary 2>&1 | grep -v -i warn > "$O/summary_test.txt"
+run groups 2>&1 | grep -v -i warn > "$O/groups_test.txt"
+cat "$O/summary_test.txt" "$O/groups_test.txt" | tee -a "$LOG"

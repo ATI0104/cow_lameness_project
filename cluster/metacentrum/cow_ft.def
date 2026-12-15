@@ -1,0 +1,35 @@
+# Apptainer/Singularity image for the end-to-end DINOv3 lameness fine-tune (lameness_finetune.py) on
+# Metacentrum (L40S = sm_89). Slimmer than slurm/cow_train.def: no Ultralytics / YOLO weights, same
+# transformers as the local ../.venv-rfdetr (5.22.2), DINOv3 ViT-B/16 baked in (gated on HF, nodes offline).
+# torch from the cu126 index: runs on drivers >= 525, its sm_86 kernels also run on sm_89.
+# Build locally from the parent folder of "Cow Detection" (wheels come from ./wheelhouse, see CLAUDE.md):
+#   APPTAINER_TMPDIR=$PWD/.apptainer_tmp apptainer build --fakeroot cow_ft.sif "Cow Detection/metacentrum/cow_ft.def"
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%files
+    hf_dinov3 /opt/hf/hub
+    wheelhouse /opt/wheelhouse
+
+%post
+    set -e
+    pip install --no-cache-dir --no-index --find-links /opt/wheelhouse "torch==2.14.1+cu126" \
+        "transformers==5.22.2" "numpy==2.5.4" "opencv-python-headless==5.0.0.93" pyyaml
+    rm -rf /opt/wheelhouse
+    python - <<'EOF'
+import torch, cv2, numpy, transformers
+arch = torch.cuda.get_arch_list()
+print("torch", torch.__version__, "arch", arch, "cv2", cv2.__version__, "numpy", numpy.__version__,
+      "transformers", transformers.__version__)
+assert any(a in arch for a in ("sm_86", "sm_89")), "this torch build has no kernels for the L40S"
+EOF
+    chmod -R a+rX /opt/hf
+
+%environment
+    export PYTHONUNBUFFERED=1
+    export HF_HOME=/opt/hf
+    export HF_HUB_CACHE=/opt/hf/hub
+    export HF_HUB_OFFLINE=1
+
+%labels
+    purpose cow lameness: DINOv3 end-to-end fine-tune (lameness_finetune.py) on Metacentrum L40S

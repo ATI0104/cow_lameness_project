@@ -1,0 +1,43 @@
+# Apptainer/Singularity image for training on AI-LAB (Nvidia L4 = Ada, sm_89):
+#   pose_train.py (Ultralytics YOLO26-pose), lameness_features.py (DINOv3), frozen_dino_train.py.
+# Build locally from the parent folder of "Cow Detection":
+#   APPTAINER_TMPDIR=$PWD/.apptainer_tmp apptainer build --fakeroot cow_train.sif "Cow Detection/slurm/cow_train.def"
+# torch comes from the cu126 index (runs on drivers >= 525; its sm_86 kernels run on the L4 sm_89).
+# Make the wheelhouse first (see the pip download command in the CLAUDE.md entry for cow_train.def).
+# Weights are baked in (compute nodes may have no internet; DINOv3 is gated on Hugging Face).
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%files
+    yolo26m-pose.pt /opt/weights/yolo26m-pose.pt
+    yolo26s-pose.pt /opt/weights/yolo26s-pose.pt
+    hf_dinov3 /opt/hf/hub
+    wheelhouse /opt/wheelhouse
+
+%post
+    set -e
+    # all wheels come from ./wheelhouse (downloaded on the host): PyPI timed out inside the build
+    pip install --no-cache-dir --no-index --find-links /opt/wheelhouse "torch==2.14.1+cu126" "torchvision==0.29.1+cu126" \
+        "ultralytics==8.4.189" "transformers>=4.56" numpy pillow requests pyyaml opencv-python-headless
+    # ultralytics pulls in GUI opencv-python, which needs libGL; keep only the headless build
+    pip uninstall -y opencv-python || true
+    pip install --no-cache-dir --no-index --find-links /opt/wheelhouse --force-reinstall --no-deps opencv-python-headless
+    rm -rf /opt/wheelhouse
+    python - <<'EOF'
+import torch, cv2, transformers, ultralytics
+arch = torch.cuda.get_arch_list()
+print("torch", torch.__version__, "arch", arch, "cv2", cv2.__version__, "transformers", transformers.__version__,
+      "ultralytics", ultralytics.__version__)
+assert any(a in arch for a in ("sm_86", "sm_89")), "this torch build has no kernels for the L4"
+EOF
+    chmod -R a+rX /opt/weights /opt/hf
+
+%environment
+    export PYTHONUNBUFFERED=1
+    export HF_HOME=/opt/hf
+    export HF_HUB_OFFLINE=1
+    export POSE_WEIGHTS_DIR=/opt/weights
+    export YOLO_OFFLINE=1
+
+%labels
+    purpose cow lameness: pose + lameness classifier training on L4 GPUs

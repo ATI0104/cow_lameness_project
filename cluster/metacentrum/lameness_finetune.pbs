@@ -1,0 +1,78 @@
+#!/bin/bash
+# Metacentrum (PBS Pro): end-to-end DINOv3 + transformer-head lameness classifier (lameness_finetune.py)
+# on one L40S (sm_89, 48 GB). Measured on an RTX 3090 at 720 px (45x45 patches), windows of 16 frames,
+# gradient checkpointing, batch 6 windows (effective 6 x 4 accumulation = 24):
+#   top 4 blocks + head (31 M trained): 43 frames/s, 10.4 GiB  -> L40S ~35 min/epoch, 15 epochs < 24 h
+#   whole DINOv3 + head (88 M trained): 22 frames/s, 15.5 GiB  -> L40S ~70 min/epoch, 15 epochs ~18 h
+#   evaluation 85 frames/s (val ~25k frames per epoch). The L40S estimate assumes ~2.5x a 3090.
+#
+# Expected in $DATA (default /storage/brno2/home/$USER/cow, filled by metacentrum/upload.sh):
+#   cow_ft.sif (metacentrum/cow_ft.def; SIF=... for another image), "Cow Detection/" (scripts),
+#   lameness_crops_s720.tar (lameness_crops.py output)
+# Submit (default: top 4 blocks, 2-layer head):
+#   qsub "$DATA/Cow Detection/metacentrum/lameness_finetune.pbs"
+#   qsub -v NAME=ft4_l4,ARGS="--layers 4" ".../lameness_finetune.pbs"
+#   qsub -v NAME=dinov3_ft4_720_center_delta,ARGS="--center --delta" ".../lameness_finetune.pbs"
+#   qsub -l walltime=36:00:00 -v NAME=full_l4,ARGS="--unfreeze -1 --layers 4" ".../lameness_finetune.pbs"
+# Results: $DATA/runs/lameness_ft/<NAME>/ (copied back also when the job fails or hits the walltime).
+#PBS -N cow-dinov3-ft
+#PBS -q gpu
+#PBS -l select=1:ncpus=8:ngpus=1:mem=32gb:scratch_local=60gb:gpu_cap=sm_89:gpu_mem=40gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -m ae
+
+set -euo pipefail
+DATA=${DATA:-/storage/brno2/home/$USER/cow}
+NAME=${NAME:-dinov3_ft4_720}
+ARGS=${ARGS:-}
+SIF=${SIF:-cow_ft.sif}
+OUT=$DATA/runs/lameness_ft
+mkdir -p "$OUT" "$DATA/logs"
+LOG=$DATA/logs/${NAME}_${PBS_JOBID%%.*}.log
+: "${SCRATCHDIR:?no scratch: request scratch_local in -l select}"
+echo "$PBS_JOBID on $(hostname), scratch $SCRATCHDIR"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+
+copy_back() {
+    if [ -d "$SCRATCHDIR/runs/$NAME" ]; then
+        mkdir -p "$OUT/$NAME" && cp -r "$SCRATCHDIR/runs/$NAME/." "$OUT/$NAME/" || echo "copy back failed: results stay in $SCRATCHDIR"
+    fi
+    PATH=$PATH:/software/meta-utils/public clean_scratch || true
+}
+trap copy_back EXIT TERM
+# optional start-by deadline
+SB=$DATA/start_by/$NAME
+if [ -f "$SB" ] && [ "$(date +%s)" -gt "$(cat "$SB")" ]; then
+    echo "START-BY PASSED: $NAME should have started by $(date -d @"$(cat "$SB")"), exiting" | tee -a "$LOG"; exit 0
+fi
+
+# The container's own values, whatever the compute node sets. SINGULARITYENV_* win inside.
+# GPU nodes set HF_HUB_CACHE (+ HF_DATASETS_CACHE, XDG_CACHE_HOME) to the job scratch; HF_HUB_CACHE wins over
+# HF_HOME, so the baked-in /opt/hf/hub was never looked at (jobs 25743290/25743378/25901647 failed so).
+unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE HF_DATASETS_CACHE
+export SINGULARITYENV_HF_HOME=/opt/hf SINGULARITYENV_HF_HUB_CACHE=/opt/hf/hub SINGULARITYENV_HF_HUB_OFFLINE=1
+export SINGULARITY_TMPDIR=$SCRATCHDIR
+env | grep -E '^(HF_|HUGGING|TRANSFORMERS|XDG_CACHE|SINGULARITY|APPTAINER)' | sed 's/^/host env: /' | tee -a "$LOG" || true
+# preflight (~1 min) before the ~11 min unpack: GPU and DINOv3 load inside the container
+singularity exec --nv "$DATA/$SIF" python -c "
+import os, torch
+from transformers import AutoConfig
+print('container HF_HOME', os.environ.get('HF_HOME'), 'offline', os.environ.get('HF_HUB_OFFLINE'))
+print('preflight ok:', AutoConfig.from_pretrained('facebook/dinov3-vitb16-pretrain-lvd1689m').model_type,
+      'cuda', torch.cuda.is_available())" 2>&1 | grep -v -i warning | tee -a "$LOG" || { echo "preflight failed" | tee -a "$LOG"; exit 1; }
+
+# the crop videos are read many times per epoch: from the local scratch disk, not the network storage
+t=$(date +%s)
+tar -xf "$DATA/lameness_crops_s720.tar" -C "$SCRATCHDIR"
+echo "crops unpacked in $(( $(date +%s) - t )) s: $(find "$SCRATCHDIR/s720" -name '*.mp4' | wc -l) clips" | tee -a "$LOG"
+cp "$DATA/$SIF" "$SCRATCHDIR/"
+
+export OMP_NUM_THREADS=2
+cd "$SCRATCHDIR"
+# shellcheck disable=SC2086
+# no --bind: Metacentrum binds /storage, /auto and /scratch by default, and binding $DATA again fails
+# ("path escapes from parent": /storage/brno2/home/attila is a relative symlink to ../brno2/attila)
+singularity exec --nv "$SIF" \
+    python "$DATA/Cow Detection/lameness_finetune.py" --crops "$SCRATCHDIR/s720" --out "$SCRATCHDIR/runs" \
+    --name "$NAME" --batch 6 --accum 4 --workers 7 $ARGS 2>&1 | tee -a "$LOG"
