@@ -1,4 +1,4 @@
-#Side view, only static camera - (initial datasplit 0 = sound | 1,2,3,4=lame)
+#Side view, only static camera - (initial datasplit 0 = sound | 1,2,3,4=lame) 
 
 import os
 
