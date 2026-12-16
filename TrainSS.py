@@ -1,3 +1,5 @@
+#Side view, only static camera - (initial datasplit 0 = sound | 1,2,3,4=lame)
+
 import os
 
 # Avoid OpenMP library clashes (torch + sklearn) that crash with a segfault
