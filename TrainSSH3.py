@@ -1,4 +1,4 @@
-#Side view, both handheld and static, with new datasplit 0,1 = sound | 2,3,4=lame
+#Side view, both handheld and static, with new datasplit 0,1 = sound | 2,3,4=lame 
 import os
 
 # Avoid OpenMP library clashes (torch + sklearn) that crash with a segfault
