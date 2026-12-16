@@ -1,0 +1,32 @@
+# cow_ft.sif + RF-DETR 1.12.0 (and its missing dependencies) + the COCO RF-DETR Large weights, for running the
+# detectors (detector_video_eval.py / detector_image_eval.py predict rfdetr|rfdetr-coco) on the offline AI-LAB /
+# Metacentrum nodes. Built on top of the local image, so nothing already in it is reinstalled.
+# Wheels: ./wheelhouse_rfdetr (pip download --no-deps --only-binary=:all: --python-version 3.12 --platform
+# manylinux_2_17..39_x86_64 of what `apptainer exec cow_ft.sif pip list` lacks; list in logs/rfdetr_sif_missing.txt).
+# Build locally from the parent folder of "Cow Detection":
+#   APPTAINER_TMPDIR=$PWD/.apptainer_tmp apptainer build --fakeroot cow_rfdetr.sif "Cow Detection/slurm/cow_rfdetr.def"
+Bootstrap: localimage
+From: cow_ft.sif
+
+%files
+    wheelhouse_rfdetr /opt/wheelhouse_rfdetr
+    /home/ati/.roboflow/models/rf-detr-large-2026.pth /opt/rf_home/rf-detr-large-2026.pth
+
+%post
+    set -e
+    pip install --no-cache-dir --no-index --no-deps /opt/wheelhouse_rfdetr/*.whl
+    rm -rf /opt/wheelhouse_rfdetr
+    chmod -R a+rX /opt/rf_home
+    pip check || true
+    RF_HOME=/opt/rf_home HF_HUB_OFFLINE=1 python - <<'PY'
+import rfdetr, torch, numpy as np
+m = rfdetr.RFDETRLarge()  # must load the baked-in COCO weights without network
+d = m.predict(np.zeros((256, 256, 3), np.uint8), threshold=0.5)
+import importlib.metadata as md; print("rfdetr", md.version("rfdetr"), "torch", torch.__version__, "ok, dets on a blank image:", len(d))
+PY
+
+%environment
+    export RF_HOME=/opt/rf_home
+
+%labels
+    purpose cow lameness: RF-DETR (fine-tuned and COCO) detector evaluation on offline GPU nodes

@@ -1,0 +1,16 @@
+# Singularity/Apptainer image for batch_annotate.py.
+# Build on AI-LAB: sbatch "Cow Detection/slurm/build_container.sbatch" (writes ~/cow.sif)
+# ultralytics is pinned to the local version: sam3_semantic_track.py relies on SAM 3 internals
+Bootstrap: docker
+From: ultralytics/ultralytics:latest
+
+%post
+    # SAM 3 checks for timm and CLIP at runtime and can't pip-install them into a read-only .sif
+    pip install --no-cache-dir "ultralytics==8.4.189" "timm==1.0.30" git+https://github.com/ultralytics/CLIP.git
+    # ultralytics pulls in GUI opencv-python, which needs libxcb/libGL that the image lacks
+    pip uninstall -y opencv-python
+    pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
+    python -c "import cv2, timm, ultralytics, clip; print('cv2', cv2.__version__, 'timm', timm.__version__, 'ultralytics', ultralytics.__version__)"
+
+%environment
+    export PYTHONUNBUFFERED=1

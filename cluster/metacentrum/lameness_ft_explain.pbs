@@ -1,0 +1,94 @@
+#!/bin/bash
+# Metacentrum (PBS Pro): lameness_finetune.pbs + lameness_explain.pbs in ONE job on one L40S: train, copy the
+# run back to storage at once, then run the explain tests + summary + groups on the same node, with no second wait in the queue.
+# Time: 15 epochs ~15 h at 2 CPUs (advframe_video01, job 26346369: ~60 min/epoch incl. val), explain ~1.5 h at --eval-batch 64,
+# + ~15 min unpacking: fits 20 h. If the walltime hits during explain, its partial tests CSV is copied back too
+# (lameness_explain.py tests resumes from it: put it in the explain folder of a later run).
+# Scratch layout = what lameness_explain.py expects relative to its script folder (see lameness_explain.pbs):
+#   <R>/Cow Detection, <R>/lameness_crops/s720, <R>/cow_lameness_dataset + <R>/pose_keypoints_dlc (explain_inputs.tar),
+#   <R>/runs/lameness_ft/<NAME> (training output), <R>/runs/lameness_explain/<NAME>.
+# Submit, e.g.:
+#   qsub -l select=1:ncpus=2:ngpus=1:mem=32gb:scratch_local=60gb:gpu_cap=sm_89:gpu_mem=40gb \
+#        -v NAME=dinov3_ft4_720_center_delta_advframe_video01,ARGS="--center --delta --adv 0.1 --adv-target video --adv-at frame --workers 2" \
+#        ".../metacentrum/lameness_ft_explain.pbs"
+# Results: $DATA/runs/lameness_ft/<NAME>/ and $DATA/runs/lameness_explain/<NAME>/; log $DATA/logs/<NAME>_<job>.log
+#PBS -N cow-ft-explain
+#PBS -q gpu
+#PBS -l select=1:ncpus=2:ngpus=1:mem=32gb:scratch_local=60gb:gpu_cap=sm_89:gpu_mem=40gb
+#PBS -l walltime=20:00:00
+#PBS -j oe
+#PBS -m ae
+
+set -euo pipefail
+DATA=${DATA:-/storage/brno2/home/$USER/cow}
+NAME=${NAME:?NAME = run name}
+ARGS=${ARGS:-}
+SIF=${SIF:-cow_ft.sif}
+EXPLAIN_ARGS=${EXPLAIN_ARGS:-}
+mkdir -p "$DATA/runs/lameness_ft" "$DATA/runs/lameness_explain" "$DATA/logs"
+LOG=$DATA/logs/${NAME}_${PBS_JOBID%%.*}.log
+: "${SCRATCHDIR:?no scratch: request scratch_local in -l select}"
+R=$SCRATCHDIR/cow
+FT=$R/runs/lameness_ft/$NAME
+EX=$R/runs/lameness_explain/$NAME
+echo "$PBS_JOBID on $(hostname), scratch $SCRATCHDIR, run $NAME" | tee -a "$LOG"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv | tee -a "$LOG"
+
+save() {  # src dst
+    if [ -d "$1" ]; then mkdir -p "$2" && cp -r "$1/." "$2/" || echo "copy back of $1 failed: it stays in $SCRATCHDIR" | tee -a "$LOG"; fi
+}
+copy_back() {
+    save "$FT" "$DATA/runs/lameness_ft/$NAME"
+    save "$EX" "$DATA/runs/lameness_explain/$NAME"
+    PATH=$PATH:/software/meta-utils/public clean_scratch || true
+}
+trap copy_back EXIT TERM
+
+# Race against a copy elsewhere: $DATA/start_by/<NAME> = epoch seconds, kept up to date by a watcher that knows when
+# the other copy will finish. Starting later than that, this job would finish second.
+SB=$DATA/start_by/$NAME
+if [ -f "$SB" ] && [ "$(date +%s)" -gt "$(cat "$SB")" ]; then
+    echo "START-BY PASSED: started $(date '+%F %T'), start-by $(date -d @"$(cat "$SB")" '+%F %T'): the other copy finishes first, exiting" | tee -a "$LOG"
+    exit 0
+fi
+
+# GPU nodes set HF_HUB_CACHE etc. to the job scratch, which would hide the DINOv3 baked into the image (see lameness_finetune.pbs)
+unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE HF_DATASETS_CACHE
+export SINGULARITYENV_HF_HOME=/opt/hf SINGULARITYENV_HF_HUB_CACHE=/opt/hf/hub SINGULARITYENV_HF_HUB_OFFLINE=1
+export SINGULARITY_TMPDIR=$SCRATCHDIR OMP_NUM_THREADS=2
+singularity exec --nv "$DATA/$SIF" python -c "
+import os, torch
+from transformers import AutoConfig
+print('container HF_HOME', os.environ.get('HF_HOME'), 'offline', os.environ.get('HF_HUB_OFFLINE'))
+print('preflight ok:', AutoConfig.from_pretrained('facebook/dinov3-vitb16-pretrain-lvd1689m').model_type,
+      'cuda', torch.cuda.is_available())" 2>&1 | grep -v -i warning | tee -a "$LOG" || { echo "preflight failed" | tee -a "$LOG"; exit 1; }
+
+# inputs on the local scratch disk (the crops are read many times per epoch)
+mkdir -p "$R/Cow Detection" "$R/lameness_crops" "$R/runs/lameness_ft"
+cp "$DATA/Cow Detection/"*.py "$R/Cow Detection/"
+tar -xf "$DATA/explain_inputs.tar" -C "$R"
+cp "$DATA/$SIF" "$SCRATCHDIR/"
+t=$(date +%s)
+tar -xf "$DATA/lameness_crops_s720.tar" -C "$R/lameness_crops"
+echo "inputs ready in $(( $(date +%s) - t )) s: $(find "$R/lameness_crops/s720" -name '*.mp4' | wc -l) clips" | tee -a "$LOG"
+
+# 1. fine-tune (same settings as lameness_finetune.pbs; --workers in ARGS overrides the 7 here, argparse keeps the last)
+cd "$R/Cow Detection"
+t=$(date +%s)
+# shellcheck disable=SC2086
+singularity exec --nv "$SCRATCHDIR/$SIF" \
+    python lameness_finetune.py --crops "$R/lameness_crops/s720" --out "$R/runs/lameness_ft" \
+    --name "$NAME" --batch 6 --accum 4 --workers 7 $ARGS 2>&1 | tee -a "$LOG"
+echo "training done in $(( ($(date +%s) - t) / 60 )) min" | tee -a "$LOG"
+save "$FT" "$DATA/runs/lameness_ft/$NAME"  # now, not only at exit: the explain step must not put the run at risk
+[ -f "$FT/best.pt" ] || { echo "no best.pt: explain skipped" | tee -a "$LOG"; exit 1; }
+
+# 2. explain on the test split (single threaded)
+run() { singularity exec --nv "$SCRATCHDIR/$SIF" python lameness_explain.py --run "$FT" "$@"; }
+t=$(date +%s)
+# shellcheck disable=SC2086
+run tests --eval-batch 64 $EXPLAIN_ARGS 2>&1 | grep -v -i warn | tee -a "$LOG"
+run summary 2>&1 | grep -v -i warn > "$EX/summary_test.txt"
+run groups 2>&1 | grep -v -i warn > "$EX/groups_test.txt"
+cat "$EX/summary_test.txt" "$EX/groups_test.txt" | tee -a "$LOG"
+echo "explain done in $(( ($(date +%s) - t) / 60 )) min" | tee -a "$LOG"
