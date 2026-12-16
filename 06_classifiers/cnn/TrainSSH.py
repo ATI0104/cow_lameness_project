@@ -1,3 +1,4 @@
+#Side view, both handheld and static (initial datasplit 0 = sound | 1,2,3,4=lame 
 import os
 
 # Avoid OpenMP library clashes (torch + sklearn) that crash with a segfault
@@ -16,10 +17,7 @@ import torch.nn.functional as F
 
 from torch.utils.data import Dataset, DataLoader
 
-
-# ============================================================
-# 1. SETTINGS
-# ============================================================
+########## 1. SETTINGS ##########
 
 DATA_DIR = os.environ.get("COW_DATA_DIR", "/Users/esrakanat/Desktop/pose_keypoints_dlc")
 MODEL_PREFIX = os.path.join(DATA_DIR, "best_cnn_bigru_sideview_v1")
@@ -79,9 +77,7 @@ else:
 print("Using device:", DEVICE)
 
 
-# ============================================================
-# 2. FEATURE HELPERS
-# ============================================================
+########## 2. FEATURE HELPERS ##########
 
 def calculate_distance(a, b):
     return np.linalg.norm(a - b, axis=-1)
@@ -140,9 +136,7 @@ def smooth_time(x, window):
     return out.reshape(x.shape).astype(x.dtype)
 
 
-# ============================================================
-# 3. KEYPOINTS -> FEATURES  (returns array of shape (T, 102))
-# ============================================================
+########## 3. KEYPOINTS -> FEATURES  (returns array of shape (T, 102)) ##########
 
 def prepare_keypoints(data):
 
@@ -215,9 +209,7 @@ def prepare_keypoints(data):
     return np.concatenate([raw, gait], axis=1).astype(np.float32)
 
 
-# ============================================================
-# 4. LOAD DATA (features are computed once and kept in memory)
-# ============================================================
+########## 4. LOAD DATA (features are computed once and kept in memory) ##########
 
 def load_metadata():
     """Read metadata and retain only side-view static/handheld clips."""
@@ -333,9 +325,7 @@ def normalise_clips(clips, mean, std):
     return out
 
 
-# ============================================================
-# 5. DATASETS
-# ============================================================
+########### 5. DATASETS ##########
 
 def pad_to_length(x, length):
     if len(x) >= length:
@@ -412,9 +402,7 @@ class EvalDataset(Dataset):
         return torch.from_numpy(np.ascontiguousarray(w.T)).float(), ci
 
 
-# ============================================================
-# 6. MODEL
-# ============================================================
+########## 6. MODEL ##########
 
 class ResidualBlock(nn.Module):
 
@@ -488,9 +476,8 @@ class CNNBiGRUAttention(nn.Module):
         return self.classifier(torch.cat([attended, average], dim=1))
 
 
-# ============================================================
-# 7. METRICS / PREDICTION
-# ============================================================
+########## 7. METRICS / PREDICTION ##########
+
 
 def calculate_metrics(y_true, y_pred):
     cm = np.zeros((2, 2), dtype=int)
@@ -557,9 +544,7 @@ def print_metrics(title, m):
     print(m["confusion_matrix"])
 
 
-# ============================================================
-# 8. TRAINING ONE MODEL
-# ============================================================
+########## 8. TRAINING ONE MODEL ##########
 
 def train_one(seed, train_clips, val_clips, class_weights):
 
@@ -645,9 +630,7 @@ def train_one(seed, train_clips, val_clips, class_weights):
     return model, best_state, best_epoch, best_score
 
 
-# ============================================================
-# 9. OPTIONAL BASELINE (clip-level statistics + gradient boosting)
-# ============================================================
+########## 9. OPTIONAL BASELINE (clip-level statistics + gradient boosting) ##########
 
 def clip_statistics(feats):
     gait = feats[:, RAW_CHANNELS:]
@@ -693,9 +676,7 @@ def run_baseline(train_raw, val_raw, test_raw):
               f"balanced acc {m['balanced_accuracy']:.4f}")
 
 
-# ============================================================
-# 10. CROSS-VALIDATION BY COW
-# ============================================================
+########## 10. CROSS-VALIDATION BY COW ##########
 
 N_FOLDS = 5          # folds over train+val (cows are never split across folds)
 EVAL_EVERY = 5       # monitor the held-out fold every N epochs (reporting only)
@@ -784,9 +765,7 @@ def blend_summary(name, probs, labels):
     return m
 
 
-# ============================================================
-# 11. MAIN
-# ============================================================
+########## 11. MAIN ##########
 
 def main():
     global METADATA
@@ -884,10 +863,8 @@ def main():
             oof_gb[ho_idx] = clf.predict_proba(dev_stats[ho_idx])
             test_gb.append(clf.predict_proba(test_stats))
 
-    # ---------------------------------------------------------
-    # Out-of-fold results: every train/val cow was predicted by a
-    # model that never saw it. This is the reliable estimate.
-    # ---------------------------------------------------------
+    ########## Out-of-fold results: every train/val cow was predicted by a model that never saw it - this is the reliable estimate ##########
+    
     print("\n========== OUT-OF-FOLD (train+val, grouped by cow) ==========")
 
     fold_acc = [
@@ -913,9 +890,8 @@ def main():
               f"NN {best_w:.1f} / GB {1 - best_w:.1f}")
         blend_summary("Blend", best_w * oof_nn + (1 - best_w) * oof_gb, dev_labels)
 
-    # ---------------------------------------------------------
-    # Final test (14 cows). Looked at once, nothing is tuned on it.
-    # ---------------------------------------------------------
+    ########## Final test (14 cows). Looked at once, nothing is tuned on it
+
     print("\n========== FINAL TEST (held-out cows) ==========")
 
     test_nn_mean = np.mean(test_nn, axis=0)

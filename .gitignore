@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets (do not commit)
+/dlc_more_healthy/
+/train/
+/test/
+/val/

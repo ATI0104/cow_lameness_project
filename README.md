@@ -2,13 +2,10 @@
 
 The scripts behind the worksheet, in the order the pipeline runs.
 
-YOU NEED TO CHECK THESE FILES BEFORE SUBMISSION:
-- 06_classifiers/cnn/ - make them save the trained model
-- See line 146 in this document
 ## Layout
 
 ```
-hand_in/
+.
 ├── README.md
 ├── env.sh                    source it: puts every code folder on PYTHONPATH (scripts import each other by module name)
 ├── environments/             pip freeze of the three Python 3.12 environments that were used
@@ -51,11 +48,9 @@ hand_in/
 │   └── compare/                pose_yolo_vs_dlc.py: DLC vs YOLO26x-pose on the 30 held-out frames (PCK, Table 6.11)
 ├── 06_classifiers/
 │   ├── cnn/                    1D CNN + BiGRU + attention (TrainC = all views, TrainSS = side static,
-│   │   │                       TrainSSH = side static + handheld, TrainSSH3 = side, scores 0-1 = healthy)
-│   │   └── reruns/             the reruns behind the report's CNN numbers (CPU, same seeds), export for
-│   │                           the pipeline, scoring on all views (front/back table)
+│   │                           TrainSSH = side static + handheld, TrainSSH3 = side, scores 0-1 = healthy)
 │   ├── bilstm/                 BiLSTM on the DLC tracks: gait_lib.py (shared), lstm_cv.py (CV + final),
-│   │                           export_lstm_weights.py, run_lstm_subset.py (view subsets), metadata baselines,
+│   │                           export_lstm_weights.py, metadata baselines,
 │   │                           single-clip inference (infer_clip.py)
 │   └── dino/                   DINOv3 ViT-B/16 + temporal head
 │       ├── lameness_crops.py     720 px square cow-crop videos
@@ -74,9 +69,8 @@ hand_in/
 ├── 09_evaluation/            numbers and tables of the Results and Discussion chapters
 │   ├── split_predict.py        a run's best.pt on any split / view subset -> per-clip predictions
 │   ├── export_predictions.py, adv_table.py, explain_table.py, cdadv_numbers.py
-│   ├── dino_fb_eval.sh         side-trained DINO on the front/back clips
 │   └── discussion/             model comparison (compare.py, discussion_tables.py: cow-bootstrap CIs, paired
-│                               differences), Table 7.4 rows for any model (table74.py), front/back table
+│                               differences), Table 7.4 rows for any model (table74.py)
 └── cluster/                  job scripts and container definitions as used
     ├── ailab_slurm/            AI-LAB (Slurm): annotation, features, heads, fine-tuning, explain, pose
     └── metacentrum/            Metacentrum (PBS): fine-tuning, explain
@@ -125,18 +119,9 @@ Each step reads the previous step's output from the data folder. The exact optio
    3. The comparison: `compare/pose_yolo_vs_dlc.py` and `yolo_pose/pose_map_ultralytics.py`.
    4. The chosen DLC model gives the keypoints of every clip: `dlc/pose_dlc_dataset.py`.
 6. **Classifiers** (`06_classifiers`):
-   - CNN on the keypoints: `cnn/reruns/cnn_prepare.py` copies `TrainC.py` etc. with this machine's paths, then
-     the copies are trained; `cnn_export.py` exports TrainC for the pose pipeline.
-   - BiLSTM on the keypoints: `bilstm/lstm_cv.py` (cross-validation), `lstm_cv.py --final` (test), then
-     `export_lstm_weights.py` saves the final model.
-   - DINOv3 on the cow crops:
-     ```bash
-     python 06_classifiers/dino/lameness_crops.py            # -> lameness_crops/s720
-     python 06_classifiers/dino/lameness_finetune.py --crops lameness_crops/s720 --out runs/lameness_ft \
-         --name dinov3_ft4_720_center_delta_advframe_video01 --epochs 15 --batch 6 --accum 4 \
-         --center --delta --adv 0.1 --adv-target video --adv-at frame       # the main model
-     ```
-     The frozen-backbone heads: `lameness_features.py`, then `frozen_dino_train.py`.
+   - CNN on the keypoints
+   - BiLSTM on the keypoints
+   - DINOv3 on the cow crops
 7. **Explain** (`07_explain`): `lameness_explain.py --run RUN tests`, `summary`, `groups`, `video`, `regions`;
    `lameness_silhouette.py masks`, then `eval`; `cow_mesh_regions.py prototype` and `figures` (needs Blender);
    `cow_id_probe.py` on the frozen features.
@@ -146,19 +131,9 @@ Each step reads the previous step's output from the data folder. The exact optio
    `export_predictions.py`, `adv_table.py`, `explain_table.py`, `cdadv_numbers.py`, and in `discussion/`
    `compare.py`, `discussion_tables.py` and `table74.py`.
 
-## Optional: side-trained models on the front/back clips (NOTE: as of 15.12.2026 12:00 this is not part of the Worksheet a table with the results is included as sideview_table.tex(downloaded it form the messenger group), if someone adds it then these files can stay, else they should be removed)
-
-These files test the models trained on side views only on the front/back test clips. That table is not in
-the report (`ws.pdf`). If it is not included in the worksheet either, they can be removed:
-
-- `09_evaluation/discussion/frontback_table.py`: the table itself (DINO, CNN, BiLSTM)
-- `09_evaluation/dino_fb_eval.sh`: side-trained DINO runs on the front/back clips (via `split_predict.py --views`)
-- `06_classifiers/cnn/reruns/train_allviews_test.py`: side-trained CNN scored on all test clips
-- `06_classifiers/bilstm/run_lstm_subset.py`: BiLSTM trained on a view subset and scored on all test clips
-
 ## Not included
 
-- the videos and the final dataset and the DLC keypoints for every clip
+- the videos and the final dataset and the DLC keypoints for every clip 
 - the weights:
   - RF-DETR Large
   - DLC pose model
