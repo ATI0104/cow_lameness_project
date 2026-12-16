@@ -1,0 +1,191 @@
+\
+Loading clips and computing features (one time)...\
+train: 3131 clips | frames per clip min/median/max = 50/139/1876\
+val: 378 clips | frames per clip min/median/max = 53/165/1715\
+test: 824 clips | frames per clip min/median/max = 50/136/1675\
+\
+Baseline (gradient boosting on clip statistics):\
+Baseline val: acc 0.6772 | balanced acc 0.6772\
+Baseline test: acc 0.6214 | balanced acc 0.6157\
+\
+Class counts: [1601 1530]\
+\
+===== Training model 1/3 (seed 42) =====\
+[seed 42] Epoch 01/60 | train loss 0.6937 acc 0.4948 | val loss 0.6888 acc 0.5608 bal 0.5587 (ctrl 0.16 / lame 0.96)\
+[seed 42] Epoch 02/60 | train loss 0.6902 acc 0.5335 | val loss 0.6887 acc 0.5079 bal 0.5079 (ctrl 0.49 / lame 0.52)\
+[seed 42] Epoch 03/60 | train loss 0.6884 acc 0.5483 | val loss 0.6786 acc 0.5899 bal 0.5890 (ctrl 0.41 / lame 0.77)\
+[seed 42] Epoch 04/60 | train loss 0.6897 acc 0.5477 | val loss 0.6815 acc 0.5503 bal 0.5505 (ctrl 0.59 / lame 0.51)\
+[seed 42] Epoch 05/60 | train loss 0.6907 acc 0.5451 | val loss 0.6892 acc 0.5317 bal 0.5312 (ctrl 0.42 / lame 0.64)\
+[seed 42] Epoch 06/60 | train loss 0.6864 acc 0.5657 | val loss 0.6834 acc 0.5317 bal 0.5310 (ctrl 0.39 / lame 0.67)\
+[seed 42] Epoch 07/60 | train loss 0.6851 acc 0.5641 | val loss 0.6760 acc 0.5582 bal 0.5579 (ctrl 0.50 / lame 0.62)\
+[seed 42] Epoch 08/60 | train loss 0.6893 acc 0.5416 | val loss 0.6763 acc 0.5503 bal 0.5506 (ctrl 0.61 / lame 0.49)\
+[seed 42] Epoch 09/60 | train loss 0.6821 acc 0.5731 | val loss 0.6766 acc 0.5714 bal 0.5703 (ctrl 0.35 / lame 0.79)\
+[seed 42] Epoch 10/60 | train loss 0.6830 acc 0.5635 | val loss 0.6728 acc 0.5847 bal 0.5844 (ctrl 0.53 / lame 0.64)\
+[seed 42] Epoch 11/60 | train loss 0.6768 acc 0.5841 | val loss 0.6768 acc 0.5979 bal 0.5962 (ctrl 0.29 / lame 0.91)\
+[seed 42] Epoch 12/60 | train loss 0.6826 acc 0.5744 | val loss 0.6778 acc 0.5582 bal 0.5593 (ctrl 0.76 / lame 0.36)\
+[seed 42] Epoch 13/60 | train loss 0.6797 acc 0.5857 | val loss 0.6747 acc 0.6005 bal 0.6005 (ctrl 0.59 / lame 0.61)\
+[seed 42] Epoch 14/60 | train loss 0.6762 acc 0.5896 | val loss 0.6633 acc 0.5926 bal 0.5925 (ctrl 0.57 / lame 0.61)\
+[seed 42] Epoch 15/60 | train loss 0.6750 acc 0.5902 | val loss 0.6496 acc 0.6323 bal 0.6315 (ctrl 0.49 / lame 0.77)\
+[seed 42] Epoch 16/60 | train loss 0.6741 acc 0.5889 | val loss 0.6603 acc 0.6111 bal 0.6104 (ctrl 0.48 / lame 0.74)\
+[seed 42] Epoch 17/60 | train loss 0.6715 acc 0.6063 | val loss 0.6663 acc 0.5873 bal 0.5874 (ctrl 0.61 / lame 0.56)\
+[seed 42] Epoch 18/60 | train loss 0.6722 acc 0.6060 | val loss 0.6683 acc 0.6217 bal 0.6204 (ctrl 0.37 / lame 0.87)\
+[seed 42] Epoch 19/60 | train loss 0.6692 acc 0.6060 | val loss 0.6493 acc 0.6138 bal 0.6135 (ctrl 0.57 / lame 0.65)\
+[seed 42] Epoch 20/60 | train loss 0.6656 acc 0.6095 | val loss 0.6530 acc 0.6164 bal 0.6161 (ctrl 0.56 / lame 0.67)\
+[seed 42] Epoch 21/60 | train loss 0.6614 acc 0.6218 | val loss 0.6983 acc 0.5661 bal 0.5671 (ctrl 0.74 / lame 0.39)\
+[seed 42] Epoch 22/60 | train loss 0.6609 acc 0.6131 | val loss 0.6715 acc 0.5635 bal 0.5644 (ctrl 0.73 / lame 0.40)\
+[seed 42] Epoch 23/60 | train loss 0.6585 acc 0.6215 | val loss 0.6691 acc 0.5794 bal 0.5794 (ctrl 0.59 / lame 0.57)\
+[seed 42] Epoch 24/60 | train loss 0.6446 acc 0.6337 | val loss 0.6530 acc 0.5926 bal 0.5922 (ctrl 0.52 / lame 0.66)\
+[seed 42] Epoch 25/60 | train loss 0.6460 acc 0.6411 | val loss 0.6441 acc 0.6138 bal 0.6135 (ctrl 0.56 / lame 0.66)\
+[seed 42] Epoch 26/60 | train loss 0.6471 acc 0.6430 | val loss 0.6527 acc 0.6138 bal 0.6128 (ctrl 0.43 / lame 0.80)\
+[seed 42] Epoch 27/60 | train loss 0.6445 acc 0.6421 | val loss 0.6501 acc 0.5979 bal 0.5976 (ctrl 0.54 / lame 0.65)\
+[seed 42] Epoch 28/60 | train loss 0.6412 acc 0.6479 | val loss 0.6415 acc 0.5873 bal 0.5872 (ctrl 0.57 / lame 0.60)\
+[seed 42] Epoch 29/60 | train loss 0.6371 acc 0.6556 | val loss 0.6517 acc 0.5926 bal 0.5920 (ctrl 0.49 / lame 0.69)\
+[seed 42] Epoch 30/60 | train loss 0.6302 acc 0.6479 | val loss 0.6459 acc 0.5899 bal 0.5892 (ctrl 0.45 / lame 0.73)\
+[seed 42] Early stopping.\
+[seed 42] Best epoch 15, val balanced acc 0.6315\
+\
+===== Training model 2/3 (seed 43) =====\
+^[[B[seed 43] Epoch 01/60 | train loss 0.6949 acc 0.4968 | val loss 0.6939 acc 0.4656 bal 0.4670 (ctrl 0.74 / lame 0.19)\
+[seed 43] Epoch 02/60 | train loss 0.6915 acc 0.5258 | val loss 0.6962 acc 0.5265 bal 0.5261 (ctrl 0.47 / lame 0.58)\
+[seed 43] Epoch 03/60 | train loss 0.6899 acc 0.5351 | val loss 0.6811 acc 0.4841 bal 0.4865 (ctrl 0.94 / lame 0.04)\
+[seed 43] Epoch 04/60 | train loss 0.6895 acc 0.5393 | val loss 0.6702 acc 0.5450 bal 0.5457 (ctrl 0.68 / lame 0.42)\
+[seed 43] Epoch 05/60 | train loss 0.6841 acc 0.5573 | val loss 0.6721 acc 0.5661 bal 0.5662 (ctrl 0.59 / lame 0.55)\
+[seed 43] Epoch 06/60 | train loss 0.6858 acc 0.5583 | val loss 0.6821 acc 0.5529 bal 0.5540 (ctrl 0.76 / lame 0.35)\
+[seed 43] Epoch 07/60 | train loss 0.6822 acc 0.5818 | val loss 0.6632 acc 0.6270 bal 0.6258 (ctrl 0.40 / lame 0.85)\
+[seed 43] Epoch 08/60 | train loss 0.6855 acc 0.5541 | val loss 0.6778 acc 0.5767 bal 0.5748 (ctrl 0.21 / lame 0.94)\
+[seed 43] Epoch 09/60 | train loss 0.6841 acc 0.5631 | val loss 0.6701 acc 0.5794 bal 0.5779 (ctrl 0.31 / lame 0.85)\
+[seed 43] Epoch 10/60 | train loss 0.6799 acc 0.5815 | val loss 0.6574 acc 0.5899 bal 0.5899 (ctrl 0.59 / lame 0.59)\
+[seed 43] Epoch 11/60 | train loss 0.6740 acc 0.5899 | val loss 0.6850 acc 0.5317 bal 0.5315 (ctrl 0.48 / lame 0.58)\
+[seed 43] Epoch 12/60 | train loss 0.6793 acc 0.5715 | val loss 0.6707 acc 0.6217 bal 0.6204 (ctrl 0.37 / lame 0.87)\
+[seed 43] Epoch 13/60 | train loss 0.6759 acc 0.5912 | val loss 0.6663 acc 0.5847 bal 0.5851 (ctrl 0.68 / lame 0.49)\
+[seed 43] Epoch 14/60 | train loss 0.6720 acc 0.5966 | val loss 0.6646 acc 0.6138 bal 0.6129 (ctrl 0.45 / lame 0.78)\
+[seed 43] Epoch 15/60 | train loss 0.6742 acc 0.5889 | val loss 0.6735 acc 0.5450 bal 0.5436 (ctrl 0.28 / lame 0.81)\
+[seed 43] Epoch 16/60 | train loss 0.6683 acc 0.6041 | val loss 0.6615 acc 0.6270 bal 0.6260 (ctrl 0.45 / lame 0.81)\
+[seed 43] Epoch 17/60 | train loss 0.6724 acc 0.6012 | val loss 0.6507 acc 0.6376 bal 0.6368 (ctrl 0.50 / lame 0.77)\
+[seed 43] Epoch 18/60 | train loss 0.6631 acc 0.6160 | val loss 0.6542 acc 0.6164 bal 0.6161 (ctrl 0.55 / lame 0.68)\
+[seed 43] Epoch 19/60 | train loss 0.6619 acc 0.6260 | val loss 0.6579 acc 0.6164 bal 0.6152 (ctrl 0.38 / lame 0.85)\
+[seed 43] Epoch 20/60 | train loss 0.6563 acc 0.6285 | val loss 0.6434 acc 0.6190 bal 0.6191 (ctrl 0.62 / lame 0.62)\
+[seed 43] Epoch 21/60 | train loss 0.6581 acc 0.6176 | val loss 0.6350 acc 0.6349 bal 0.6338 (ctrl 0.41 / lame 0.85)\
+[seed 43] Epoch 22/60 | train loss 0.6472 acc 0.6334 | val loss 0.6533 acc 0.5608 bal 0.5624 (ctrl 0.86 / lame 0.26)\
+[seed 43] Epoch 23/60 | train loss 0.6504 acc 0.6324 | val loss 0.6370 acc 0.6111 bal 0.6116 (ctrl 0.71 / lame 0.51)\
+[seed 43] Epoch 24/60 | train loss 0.6428 acc 0.6414 | val loss 0.6284 acc 0.6085 bal 0.6086 (ctrl 0.64 / lame 0.58)\
+[seed 43] Epoch 25/60 | train loss 0.6336 acc 0.6488 | val loss 0.5981 acc 0.6534 bal 0.6537 (ctrl 0.70 / lame 0.61)\
+[seed 43] Epoch 26/60 | train loss 0.6359 acc 0.6517 | val loss 0.6215 acc 0.6164 bal 0.6154 (ctrl 0.42 / lame 0.81)\
+[seed 43] Epoch 27/60 | train loss 0.6222 acc 0.6666 | val loss 0.6013 acc 0.6534 bal 0.6541 (ctrl 0.79 / lame 0.52)\
+[seed 43] Epoch 28/60 | train loss 0.6167 acc 0.6653 | val loss 0.5834 acc 0.6931 bal 0.6934 (ctrl 0.75 / lame 0.64)\
+[seed 43] Epoch 29/60 | train loss 0.6176 acc 0.6762 | val loss 0.6066 acc 0.6429 bal 0.6440 (ctrl 0.85 / lame 0.44)\
+[seed 43] Epoch 30/60 | train loss 0.6050 acc 0.6901 | val loss 0.5757 acc 0.7011 bal 0.7015 (ctrl 0.79 / lame 0.61)\
+[seed 43] Epoch 31/60 | train loss 0.5979 acc 0.6985 | val loss 0.5909 acc 0.6825 bal 0.6836 (ctrl 0.88 / lame 0.49)\
+[seed 43] Epoch 32/60 | train loss 0.5988 acc 0.6881 | val loss 0.5662 acc 0.6905 bal 0.6905 (ctrl 0.69 / lame 0.69)\
+[seed 43] Epoch 33/60 | train loss 0.5845 acc 0.7188 | val loss 0.5472 acc 0.7460 bal 0.7463 (ctrl 0.80 / lame 0.69)\
+[seed 43] Epoch 34/60 | train loss 0.5803 acc 0.7097 | val loss 0.5331 acc 0.7116 bal 0.7110 (ctrl 0.60 / lame 0.83)\
+[seed 43] Epoch 35/60 | train loss 0.5825 acc 0.7162 | val loss 0.5539 acc 0.7116 bal 0.7114 (ctrl 0.66 / lame 0.76)\
+[seed 43] Epoch 36/60 | train loss 0.5742 acc 0.7181 | val loss 0.5548 acc 0.7169 bal 0.7179 (ctrl 0.90 / lame 0.54)\
+[seed 43] Epoch 37/60 | train loss 0.5611 acc 0.7394 | val loss 0.5049 acc 0.7407 bal 0.7408 (ctrl 0.76 / lame 0.73)\
+[seed 43] Epoch 38/60 | train loss 0.5711 acc 0.7310 | val loss 0.5405 acc 0.7249 bal 0.7255 (ctrl 0.85 / lame 0.61)\
+[seed 43] Epoch 39/60 | train loss 0.5627 acc 0.7349 | val loss 0.5376 acc 0.7328 bal 0.7333 (ctrl 0.82 / lame 0.65)\
+[seed 43] Epoch 40/60 | train loss 0.5496 acc 0.7474 | val loss 0.5243 acc 0.7328 bal 0.7330 (ctrl 0.77 / lame 0.70)\
+[seed 43] Epoch 41/60 | train loss 0.5495 acc 0.7445 | val loss 0.5159 acc 0.7328 bal 0.7328 (ctrl 0.73 / lame 0.73)\
+[seed 43] Epoch 42/60 | train loss 0.5482 acc 0.7429 | val loss 0.5228 acc 0.7381 bal 0.7381 (ctrl 0.74 / lame 0.74)\
+[seed 43] Epoch 43/60 | train loss 0.5489 acc 0.7458 | val loss 0.5257 acc 0.7143 bal 0.7146 (ctrl 0.77 / lame 0.66)\
+[seed 43] Epoch 44/60 | train loss 0.5369 acc 0.7616 | val loss 0.5227 acc 0.7381 bal 0.7380 (ctrl 0.72 / lame 0.75)\
+[seed 43] Epoch 45/60 | train loss 0.5326 acc 0.7622 | val loss 0.5108 acc 0.7381 bal 0.7380 (ctrl 0.71 / lame 0.76)\
+[seed 43] Epoch 46/60 | train loss 0.5302 acc 0.7803 | val loss 0.5117 acc 0.7646 bal 0.7644 (ctrl 0.74 / lame 0.78)\
+[seed 43] Epoch 47/60 | train loss 0.5235 acc 0.7658 | val loss 0.5207 acc 0.7196 bal 0.7194 (ctrl 0.68 / lame 0.76)\
+[seed 43] Epoch 48/60 | train loss 0.5193 acc 0.7822 | val loss 0.5208 acc 0.7249 bal 0.7246 (ctrl 0.67 / lame 0.78)\
+[seed 43] Epoch 49/60 | train loss 0.5302 acc 0.7684 | val loss 0.5219 acc 0.7143 bal 0.7140 (ctrl 0.66 / lame 0.76)\
+[seed 43] Epoch 50/60 | train loss 0.5146 acc 0.7796 | val loss 0.5244 acc 0.7275 bal 0.7274 (ctrl 0.70 / lame 0.75)\
+[seed 43] Epoch 51/60 | train loss 0.5178 acc 0.7761 | val loss 0.5197 acc 0.7381 bal 0.7381 (ctrl 0.73 / lame 0.74)\
+[seed 43] Epoch 52/60 | train loss 0.5237 acc 0.7732 | val loss 0.5155 acc 0.7275 bal 0.7275 (ctrl 0.73 / lame 0.73)\
+[seed 43] Epoch 53/60 | train loss 0.5172 acc 0.7832 | val loss 0.5159 acc 0.7275 bal 0.7274 (ctrl 0.71 / lame 0.74)\
+[seed 43] Epoch 54/60 | train loss 0.5091 acc 0.7922 | val loss 0.5122 acc 0.7407 bal 0.7407 (ctrl 0.74 / lame 0.74)\
+[seed 43] Epoch 55/60 | train loss 0.5094 acc 0.7877 | val loss 0.5194 acc 0.7249 bal 0.7247 (ctrl 0.69 / lame 0.76)\
+[seed 43] Epoch 56/60 | train loss 0.5158 acc 0.7771 | val loss 0.5144 acc 0.7302 bal 0.7301 (ctrl 0.71 / lame 0.75)\
+[seed 43] Epoch 57/60 | train loss 0.5048 acc 0.7903 | val loss 0.5154 acc 0.7354 bal 0.7354 (ctrl 0.73 / lame 0.74)\
+[seed 43] Epoch 58/60 | train loss 0.5055 acc 0.7932 | val loss 0.5142 acc 0.7407 bal 0.7407 (ctrl 0.73 / lame 0.75)\
+[seed 43] Epoch 59/60 | train loss 0.5031 acc 0.7890 | val loss 0.5128 acc 0.7302 bal 0.7300 (ctrl 0.71 / lame 0.75)\
+[seed 43] Epoch 60/60 | train loss 0.5074 acc 0.7793 | val loss 0.5122 acc 0.7434 bal 0.7434 (ctrl 0.74 / lame 0.74)\
+[seed 43] Best epoch 46, val balanced acc 0.7644\
+\
+===== Training model 3/3 (seed 44) =====\
+[seed 44] Epoch 01/60 | train loss 0.6952 acc 0.4942 | val loss 0.6922 acc 0.5132 bal 0.5128 (ctrl 0.44 / lame 0.58)\
+[seed 44] Epoch 02/60 | train loss 0.6924 acc 0.5280 | val loss 0.6919 acc 0.5212 bal 0.5215 (ctrl 0.59 / lame 0.46)\
+[seed 44] Epoch 03/60 | train loss 0.6920 acc 0.5374 | val loss 0.6858 acc 0.5503 bal 0.5489 (ctrl 0.29 / lame 0.81)\
+[seed 44] Epoch 04/60 | train loss 0.6898 acc 0.5561 | val loss 0.6703 acc 0.6085 bal 0.6075 (ctrl 0.43 / lame 0.79)\
+[seed 44] Epoch 05/60 | train loss 0.6901 acc 0.5396 | val loss 0.6865 acc 0.5238 bal 0.5247 (ctrl 0.69 / lame 0.36)\
+[seed 44] Epoch 06/60 | train loss 0.6893 acc 0.5380 | val loss 0.7188 acc 0.4947 bal 0.4938 (ctrl 0.31 / lame 0.67)\
+[seed 44] Epoch 07/60 | train loss 0.6852 acc 0.5567 | val loss 0.6764 acc 0.6032 bal 0.6023 (ctrl 0.43 / lame 0.77)\
+[seed 44] Epoch 08/60 | train loss 0.6859 acc 0.5602 | val loss 0.6853 acc 0.5317 bal 0.5323 (ctrl 0.64 / lame 0.42)\
+[seed 44] Epoch 09/60 | train loss 0.6843 acc 0.5606 | val loss 0.6982 acc 0.4841 bal 0.4853 (ctrl 0.71 / lame 0.26)\
+[seed 44] Epoch 10/60 | train loss 0.6829 acc 0.5773 | val loss 0.6708 acc 0.6005 bal 0.6004 (ctrl 0.57 / lame 0.63)\
+[seed 44] Epoch 11/60 | train loss 0.6856 acc 0.5551 | val loss 0.6720 acc 0.5873 bal 0.5872 (ctrl 0.57 / lame 0.61)\
+[seed 44] Epoch 12/60 | train loss 0.6823 acc 0.5718 | val loss 0.6556 acc 0.6323 bal 0.6313 (ctrl 0.44 / lame 0.82)\
+[seed 44] Epoch 13/60 | train loss 0.6767 acc 0.5854 | val loss 0.6731 acc 0.6190 bal 0.6180 (ctrl 0.41 / lame 0.82)\
+[seed 44] Epoch 14/60 | train loss 0.6755 acc 0.5851 | val loss 0.6736 acc 0.5952 bal 0.5941 (ctrl 0.37 / lame 0.82)\
+[seed 44] Epoch 15/60 | train loss 0.6716 acc 0.6008 | val loss 0.6667 acc 0.5688 bal 0.5682 (ctrl 0.46 / lame 0.68)\
+[seed 44] Epoch 16/60 | train loss 0.6770 acc 0.5899 | val loss 0.6631 acc 0.6058 bal 0.6051 (ctrl 0.47 / lame 0.74)\
+[seed 44] Epoch 17/60 | train loss 0.6740 acc 0.5995 | val loss 0.6599 acc 0.6217 bal 0.6210 (ctrl 0.48 / lame 0.76)\
+[seed 44] Epoch 18/60 | train loss 0.6629 acc 0.6147 | val loss 0.6553 acc 0.6270 bal 0.6263 (ctrl 0.49 / lame 0.76)\
+[seed 44] Epoch 19/60 | train loss 0.6659 acc 0.6031 | val loss 0.6598 acc 0.5952 bal 0.5957 (ctrl 0.69 / lame 0.50)\
+[seed 44] Epoch 20/60 | train loss 0.6637 acc 0.6111 | val loss 0.6590 acc 0.5873 bal 0.5875 (ctrl 0.63 / lame 0.55)\
+[seed 44] Epoch 21/60 | train loss 0.6581 acc 0.6163 | val loss 0.6437 acc 0.6402 bal 0.6401 (ctrl 0.62 / lame 0.66)\
+[seed 44] Epoch 22/60 | train loss 0.6535 acc 0.6324 | val loss 0.6173 acc 0.6508 bal 0.6499 (ctrl 0.48 / lame 0.82)\
+[seed 44] Epoch 23/60 | train loss 0.6503 acc 0.6327 | val loss 0.6419 acc 0.6614 bal 0.6624 (ctrl 0.85 / lame 0.47)\
+[seed 44] Epoch 24/60 | train loss 0.6450 acc 0.6334 | val loss 0.6153 acc 0.6799 bal 0.6798 (ctrl 0.66 / lame 0.70)\
+[seed 44] Epoch 25/60 | train loss 0.6436 acc 0.6353 | val loss 0.6017 acc 0.6587 bal 0.6582 (ctrl 0.55 / lame 0.76)\
+[seed 44] Epoch 26/60 | train loss 0.6323 acc 0.6537 | val loss 0.5914 acc 0.7037 bal 0.7034 (ctrl 0.64 / lame 0.76)\
+[seed 44] Epoch 27/60 | train loss 0.6232 acc 0.6653 | val loss 0.5745 acc 0.6772 bal 0.6774 (ctrl 0.71 / lame 0.65)\
+[seed 44] Epoch 28/60 | train loss 0.6173 acc 0.6707 | val loss 0.5890 acc 0.7143 bal 0.7153 (ctrl 0.91 / lame 0.52)\
+[seed 44] Epoch 29/60 | train loss 0.6088 acc 0.6769 | val loss 0.5609 acc 0.7143 bal 0.7141 (ctrl 0.68 / lame 0.75)\
+[seed 44] Epoch 30/60 | train loss 0.6150 acc 0.6743 | val loss 0.5877 acc 0.7249 bal 0.7254 (ctrl 0.82 / lame 0.63)\
+[seed 44] Epoch 31/60 | train loss 0.6038 acc 0.6820 | val loss 0.5565 acc 0.7143 bal 0.7149 (ctrl 0.83 / lame 0.60)\
+[seed 44] Epoch 32/60 | train loss 0.5943 acc 0.6901 | val loss 0.5435 acc 0.7063 bal 0.7068 (ctrl 0.79 / lame 0.62)\
+[seed 44] Epoch 33/60 | train loss 0.5935 acc 0.7017 | val loss 0.5646 acc 0.7196 bal 0.7199 (ctrl 0.78 / lame 0.66)\
+[seed 44] Epoch 34/60 | train loss 0.5868 acc 0.7033 | val loss 0.5392 acc 0.7275 bal 0.7278 (ctrl 0.78 / lame 0.67)\
+[seed 44] Epoch 35/60 | train loss 0.5847 acc 0.7165 | val loss 0.5274 acc 0.7460 bal 0.7464 (ctrl 0.81 / lame 0.68)\
+[seed 44] Epoch 36/60 | train loss 0.5979 acc 0.6956 | val loss 0.5548 acc 0.7249 bal 0.7256 (ctrl 0.86 / lame 0.59)\
+[seed 44] Epoch 37/60 | train loss 0.5770 acc 0.7204 | val loss 0.5617 acc 0.7116 bal 0.7124 (ctrl 0.85 / lame 0.57)\
+[seed 44] Epoch 38/60 | train loss 0.5725 acc 0.7287 | val loss 0.5433 acc 0.7302 bal 0.7309 (ctrl 0.87 / lame 0.59)\
+[seed 44] Epoch 39/60 | train loss 0.5746 acc 0.7113 | val loss 0.5257 acc 0.7328 bal 0.7334 (ctrl 0.84 / lame 0.63)\
+[seed 44] Epoch 40/60 | train loss 0.5780 acc 0.7152 | val loss 0.5174 acc 0.7619 bal 0.7623 (ctrl 0.83 / lame 0.69)\
+[seed 44] Epoch 41/60 | train loss 0.5629 acc 0.7365 | val loss 0.5107 acc 0.7354 bal 0.7360 (ctrl 0.85 / lame 0.63)\
+[seed 44] Epoch 42/60 | train loss 0.5607 acc 0.7336 | val loss 0.5254 acc 0.7143 bal 0.7145 (ctrl 0.76 / lame 0.67)\
+[seed 44] Epoch 43/60 | train loss 0.5518 acc 0.7390 | val loss 0.5037 acc 0.7513 bal 0.7515 (ctrl 0.78 / lame 0.72)\
+[seed 44] Epoch 44/60 | train loss 0.5623 acc 0.7329 | val loss 0.5121 acc 0.7646 bal 0.7650 (ctrl 0.85 / lame 0.68)\
+[seed 44] Epoch 45/60 | train loss 0.5526 acc 0.7548 | val loss 0.5180 acc 0.7302 bal 0.7302 (ctrl 0.73 / lame 0.73)\
+[seed 44] Epoch 46/60 | train loss 0.5434 acc 0.7503 | val loss 0.5124 acc 0.7513 bal 0.7517 (ctrl 0.83 / lame 0.67)\
+[seed 44] Epoch 47/60 | train loss 0.5514 acc 0.7432 | val loss 0.5053 acc 0.7434 bal 0.7436 (ctrl 0.78 / lame 0.71)\
+[seed 44] Epoch 48/60 | train loss 0.5405 acc 0.7545 | val loss 0.4939 acc 0.7487 bal 0.7489 (ctrl 0.78 / lame 0.72)\
+[seed 44] Epoch 49/60 | train loss 0.5460 acc 0.7535 | val loss 0.4974 acc 0.7540 bal 0.7543 (ctrl 0.81 / lame 0.69)\
+[seed 44] Epoch 50/60 | train loss 0.5404 acc 0.7622 | val loss 0.4982 acc 0.7646 bal 0.7649 (ctrl 0.82 / lame 0.71)\
+[seed 44] Epoch 51/60 | train loss 0.5296 acc 0.7658 | val loss 0.4999 acc 0.7460 bal 0.7464 (ctrl 0.81 / lame 0.68)\
+[seed 44] Epoch 52/60 | train loss 0.5306 acc 0.7700 | val loss 0.4979 acc 0.7513 bal 0.7515 (ctrl 0.78 / lame 0.72)\
+[seed 44] Epoch 53/60 | train loss 0.5318 acc 0.7552 | val loss 0.5006 acc 0.7460 bal 0.7462 (ctrl 0.79 / lame 0.71)\
+[seed 44] Epoch 54/60 | train loss 0.5238 acc 0.7729 | val loss 0.5001 acc 0.7513 bal 0.7516 (ctrl 0.80 / lame 0.71)\
+[seed 44] Epoch 55/60 | train loss 0.5346 acc 0.7564 | val loss 0.5006 acc 0.7434 bal 0.7436 (ctrl 0.78 / lame 0.71)\
+[seed 44] Epoch 56/60 | train loss 0.5328 acc 0.7568 | val loss 0.4975 acc 0.7487 bal 0.7489 (ctrl 0.78 / lame 0.72)\
+[seed 44] Epoch 57/60 | train loss 0.5256 acc 0.7716 | val loss 0.4987 acc 0.7566 bal 0.7569 (ctrl 0.81 / lame 0.70)\
+[seed 44] Epoch 58/60 | train loss 0.5341 acc 0.7600 | val loss 0.4969 acc 0.7540 bal 0.7542 (ctrl 0.80 / lame 0.71)\
+[seed 44] Epoch 59/60 | train loss 0.5228 acc 0.7706 | val loss 0.5000 acc 0.7593 bal 0.7595 (ctrl 0.81 / lame 0.71)\
+[seed 44] Early stopping.\
+[seed 44] Best epoch 44, val balanced acc 0.7650\
+Single model 1: test acc 0.5146 | balanced acc 0.5194\
+Single model 2: test acc 0.6845 | balanced acc 0.6801\
+Single model 3: test acc 0.6602 | balanced acc 0.6530\
+\
+----- ENSEMBLE of 3 - VALIDATION -----\
+Accuracy: 0.7698 | Balanced acc: 0.7697 | Macro F1: 0.7697\
+Control recall: 0.7500 | Lame recall: 0.7895\
+Confusion matrix (rows = true, cols = predicted):\
+[[141  47]\
+ [ 40 150]]\
+\
+----- ENSEMBLE of 3 - FINAL TEST -----\
+Accuracy: 0.6748 | Balanced acc: 0.6719 | Macro F1: 0.6720\
+Control recall: 0.7315 | Lame recall: 0.6122\
+Confusion matrix (rows = true, cols = predicted):\
+[[316 116]\
+ [152 240]]\
+\
+Class order: ['control', 'lame']\
+Training completed!\
