@@ -1,4 +1,4 @@
-#All camera angles - initial datasplit 0 = sound | 1,2,3,4=lame
+#All camera angles - initial datasplit 0 = sound | 1,2,3,4=lame 
 
 import os
 
